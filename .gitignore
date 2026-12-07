@@ -1,0 +1,50 @@
+# ============================================================
+# DEAFBOY — Archivos que NUNCA deben subirse a Git
+# ============================================================
+
+# Configuración privada y secretos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.local.php
+docker-compose.override.yml
+
+# data/: privado por defecto (bases de datos, cachés, credenciales, secreto de la app).
+# Solo se versionan la protección de Apache y las plantillas *.example.php.
+/data/*
+!/data/.htaccess
+!/data/*.example.php
+
+# Bases de datos en cualquier ubicación
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.sqlite-*
+
+# Archivos multimedia (se copian a cada servidor por separado)
+/audios/
+/cancioneskaraoke/
+
+# Temporales, copias y registros
+*.log
+*.tmp
+*.bak
+*.swp
+*~
+
+# Diagnóstico solo local
+/phpok.php
+
+# Editores y sistema operativo
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+desktop.ini

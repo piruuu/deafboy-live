@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DEAFBOY — DJ & Producer</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css?v=20261201-1500" />
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="#home" class="logo">DEAF<span>BOY</span></a>
+      <button class="nav-toggle" id="navToggle" aria-label="Menú">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#about">Sobre el proyecto</a></li>
+        <li><a href="#music">Música</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section id="home" class="hero">
+    <div class="hero-bg">
+      <div class="grid-overlay"></div>
+      <div class="glow glow-1"></div>
+      <div class="glow glow-2"></div>
+    </div>
+
+    <div class="hero-content">
+      <p class="hero-label">House / Tech House</p>
+      <h1 class="hero-title">DEAF<span>BOY</span></h1>
+      <p class="hero-sub">DJ · Producer · Selector</p>
+
+      <!-- Equalizer animado -->
+      <div class="equalizer" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+      </div>
+
+      <div class="hero-cta">
+        <div class="hero-cta-top">
+          <a href="#music" class="btn btn-primary">Música y karaoke</a>
+        </div>
+        <a href="pedir-cancion.php" class="btn song-request-live song-request-reference" aria-label="Pide una canción durante el evento en directo" hidden>
+          <span class="song-request-live-details">
+            <span class="song-request-live-event">Evento <span id="songRequestEventName"></span> - LIVE</span>
+            <span class="song-request-rec"><span class="song-request-rec-dot" aria-hidden="true"></span> REC</span>
+          </span>
+        </a>
+      </div>
+    </div>
+
+    <a href="#about" class="scroll-down" aria-label="Scroll abajo">
+      <i class="fas fa-chevron-down"></i>
+    </a>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about" class="about section">
+    <div class="container">
+      <h2 class="section-title">DEAFBOY Live Experience</h2>
+      <p class="about-desc">Consulta la lista del evento, vota por tus canciones favoritas y envía peticiones al DJ.</p>
+      <p><a href="pedir-cancion.php">Pedir una canción</a></p>
+    </div>
+  </section>
+
+  <!-- MUSIC -->
+  <section id="music" class="music section section-dark">
+    <div class="container">
+      <p class="section-label centered">Música</p>
+      <h2 class="section-title centered">Música y <span>karaoke</span></h2>
+
+      <div class="youtube-feed">
+        <div class="youtube-heading">
+          <p class="section-label">Últimos vídeos de YouTube</p>
+        </div>
+        <div class="youtube-grid" id="youtubeVideos" aria-live="polite">
+          <p class="youtube-status">Cargando vídeos...</p>
+        </div>
+      </div>
+      <div class="music-links">
+        <a href="karaoke2.php" class="platform-link">Karaoke con audio local</a>
+        <a href="karaoke.html" class="platform-link">Karaoke con Spotify</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <p class="footer-logo">DEAF<span>BOY</span></p>
+<p class="footer-copy">
+        &copy; 2026 DEAFBOY · Licencia MIT
+        <a class="footer-admin-link" href="estadisticas.php" aria-label="Acceder al panel de estadísticas"><i class="fas fa-user" aria-hidden="true"></i></a>
+      </p>
+    </div>
+  </footer>
+
+  <script src="main.js?v=20261201-1400"></script>
+</body>
+</html>

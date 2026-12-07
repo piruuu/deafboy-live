@@ -1,0 +1,9 @@
+# Acceso web denegado (Apache 2.4; bloque de compatibilidad para Apache 2.2).
+# En Nginx esta carpeta se bloquea desde deploy/nginx/deafboy-security.conf.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order deny,allow
+    Deny from all
+</IfModule>

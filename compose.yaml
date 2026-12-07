@@ -1,0 +1,21 @@
+services:
+  web:
+    build: .
+    ports:
+      - "${DEAFBOY_BIND:-127.0.0.1}:${DEAFBOY_PORT:-8000}:80"
+    environment:
+      DEAFBOY_DATA_DIR: /var/lib/deafboy
+      DEAFBOY_DEMO_MODE: "${DEAFBOY_DEMO_MODE:-0}"
+      DEAFBOY_PUBLIC_URL: "${DEAFBOY_PUBLIC_URL:-}"
+      DEAFBOY_YOUTUBE_CHANNEL_ID: "${DEAFBOY_YOUTUBE_CHANNEL_ID:-}"
+      DEAFBOY_SPOTIFY_PLAYLIST_ID: "${DEAFBOY_SPOTIFY_PLAYLIST_ID:-}"
+      DEAFBOY_ANALYTICS_ENABLED: "${DEAFBOY_ANALYTICS_ENABLED:-0}"
+      DEAFBOY_FORCE_HTTPS: "${DEAFBOY_FORCE_HTTPS:-0}"
+      DEAFBOY_TRUSTED_PROXIES: "${DEAFBOY_TRUSTED_PROXIES:-}"
+    volumes:
+      - data:/var/lib/deafboy
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  data:

@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DEAFBOY — Karaoke</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body { background: var(--bg); }
+
+    .karaoke-wrapper {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 80px 20px 60px;
+    }
+
+    .karaoke-header {
+      text-align: center;
+      margin-bottom: 52px;
+    }
+    .karaoke-header .section-label {
+      display: inline-block;
+      font-family: var(--font-title);
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      color: var(--cyan);
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .karaoke-header h1 {
+      font-family: var(--font-title);
+      font-size: clamp(2.2rem, 7vw, 4.5rem);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: var(--white);
+      text-transform: uppercase;
+      line-height: 1;
+    }
+    .karaoke-header h1 span { color: var(--cyan); }
+    .karaoke-header p {
+      margin-top: 14px;
+      color: var(--gray);
+      font-size: 0.95rem;
+      max-width: 500px;
+      margin-inline: auto;
+    }
+
+    .game-card {
+      width: 100%;
+      max-width: 680px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px 32px;
+      box-shadow: 0 0 50px rgba(0, 229, 255, 0.07);
+      margin-bottom: 40px;
+    }
+
+    .game-title {
+      font-family: var(--font-title);
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .game-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    #embed-host {
+      width: 100%;
+      height: 80px;
+      border-radius: 10px;
+      margin-bottom: 28px;
+      overflow: hidden;
+      opacity: 0.5;
+      transition: opacity 0.3s;
+    }
+    #embed-api {
+      width: 100%;
+      height: 80px;
+    }
+    #embed-host.active { opacity: 1; }
+
+    .countdown-ring {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 28px;
+    }
+    .ring-svg { transform: rotate(-90deg); }
+    .ring-bg  { fill: none; stroke: rgba(255,255,255,0.07); stroke-width: 5; }
+    .ring-progress {
+      fill: none;
+      stroke: var(--cyan);
+      stroke-width: 5;
+      stroke-linecap: round;
+      stroke-dasharray: 213.6;
+      stroke-dashoffset: 213.6;
+      transition: stroke-dashoffset 0.4s linear, stroke 0.3s;
+    }
+    .ring-progress.ending { stroke: #ff4d6d; }
+    .ring-container {
+      position: relative;
+      width: 80px;
+      height: 80px;
+    }
+    .ring-number {
+      font-family: var(--font-title);
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: var(--white);
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .countdown-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      color: var(--gray);
+      text-transform: uppercase;
+    }
+
+    .duration-selector {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+    .btn-dur {
+      font-family: var(--font-title);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: transparent;
+      color: var(--gray);
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 8px 20px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .btn-dur:hover { color: var(--cyan); border-color: var(--border); }
+    .btn-dur.active {
+      background: var(--cyan-glow);
+      color: var(--cyan);
+      border-color: var(--cyan);
+    }
+
+    .game-controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .btn-play {
+      font-family: var(--font-title);
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      background: var(--cyan);
+      color: var(--bg);
+      border: none;
+      padding: 13px 32px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: var(--transition);
+      font-weight: 700;
+    }
+    .btn-play:hover { background: var(--cyan-dim); }
+    .btn-play:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-outline {
+      font-family: var(--font-title);
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      background: transparent;
+      color: var(--cyan);
+      border: 1px solid var(--border);
+      padding: 13px 32px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: var(--transition);
+    }
+    .btn-outline:hover { background: var(--cyan-glow); border-color: var(--cyan); }
+    .btn-outline:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    .status-msg {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.85rem;
+      color: var(--gray);
+      min-height: 22px;
+      transition: color 0.3s;
+    }
+    .status-msg.ok { color: var(--cyan); }
+    .status-msg.error { color: #ff4d6d; }
+
+    .playlist-card {
+      width: 100%;
+      max-width: 680px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 0 40px rgba(0, 229, 255, 0.06);
+    }
+    .playlist-card .game-title { margin-bottom: 20px; }
+    .playlist-card iframe { width: 100%; border-radius: 12px; display: block; }
+
+    .karaoke-back {
+      margin-top: 40px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-title);
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gray);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 10px 24px;
+      border-radius: var(--radius);
+      transition: var(--transition);
+    }
+    .karaoke-back:hover { color: var(--cyan); border-color: var(--border); }
+  </style>
+</head>
+<body>
+
+  <div class="karaoke-wrapper">
+    <div class="karaoke-header">
+      <span class="section-label">Sesión especial</span>
+      <h1>KARA<span>OKE</span></h1>
+      <p>Adivina la canción en pocos segundos. Dale al play y cambia de tema cuando quieras.</p>
+    </div>
+
+    <div class="game-card">
+      <div class="game-title"><i class="fa-solid fa-dice"></i> Adivina la canción</div>
+
+      <div id="embed-host">
+        <div id="embed-api"></div>
+      </div>
+
+      <div class="countdown-ring">
+        <div class="ring-container">
+          <svg class="ring-svg" width="80" height="80" viewBox="0 0 80 80">
+            <circle class="ring-bg" cx="40" cy="40" r="34"/>
+            <circle class="ring-progress" id="ringProgress" cx="40" cy="40" r="34"/>
+          </svg>
+          <span class="ring-number" id="ringNumber">15</span>
+        </div>
+        <span class="countdown-label">segundos</span>
+      </div>
+
+      <div class="duration-selector">
+        <button class="btn-dur" id="dur3" onclick="setDuration(3)">3 seg</button>
+        <button class="btn-dur" id="dur5" onclick="setDuration(5)">5 seg</button>
+        <button class="btn-dur active" id="dur10" onclick="setDuration(10)">10 seg</button>
+      </div>
+
+      <div class="game-controls">
+        <button class="btn-play" id="btnPlay" onclick="replayChallenge()">
+          <i class="fa-solid fa-rotate-right"></i> Volver a reproducir
+        </button>
+        <button class="btn-outline" id="btnSkip" onclick="skipSong()" disabled>
+          <i class="fa-solid fa-forward-step"></i> Siguiente canción
+        </button>
+      </div>
+      <p class="status-msg" id="statusMsg">Pulsa el botón para escuchar un fragmento aleatorio</p>
+    </div>
+
+    <div class="playlist-card" id="playlistCard" hidden>
+      <div class="game-title"><i class="fa-solid fa-microphone"></i> Playlist completa</div>
+      <iframe
+        id="playlistFrame"
+        height="352"
+        frameBorder="0"
+        allowfullscreen=""
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+        loading="lazy"
+        title="Playlist Karaoke DEAFBOY"
+      ></iframe>
+    </div>
+
+    <a href="index.html" class="karaoke-back">
+      <i class="fa-solid fa-arrow-left"></i> Volver al inicio
+    </a>
+  </div>
+
+  <script>
+    let CLIP_SECONDS = 10;
+    const CIRCUMFERENCE = 2 * Math.PI * 34;
+
+    let trackIds = [];
+
+    let spotifyAPI = null;
+    let embedController = null;
+    let isReady = false;
+    let lastUsedId = null;
+    let currentTrackId = null;
+    let phase = 'idle';
+    let stopTimeout = null;
+    let countdownInterval = null;
+
+    const ringProgress = document.getElementById('ringProgress');
+    const ringNumber = document.getElementById('ringNumber');
+    const btnPlay = document.getElementById('btnPlay');
+    const btnSkip = document.getElementById('btnSkip');
+    const statusMsg = document.getElementById('statusMsg');
+    const embedHost = document.getElementById('embed-host');
+
+    ringProgress.style.strokeDasharray = CIRCUMFERENCE;
+    ringProgress.style.strokeDashoffset = CIRCUMFERENCE;
+
+    function setDuration(secs) {
+      if (['loading', 'seeking', 'playing'].includes(phase)) return;
+      CLIP_SECONDS = secs;
+      [3, 5, 10].forEach(s => {
+        document.getElementById('dur' + s).classList.toggle('active', s === secs);
+      });
+      resetRing();
+    }
+
+    function getRandomTrackId() {
+      const pool = trackIds.length === 1 ? trackIds : trackIds.filter(id => id !== lastUsedId);
+      const id = pool[Math.floor(Math.random() * pool.length)];
+      lastUsedId = id;
+      return id;
+    }
+
+    function createFreshEmbedMount() {
+      embedHost.innerHTML = '<div id="embed-api"></div>';
+      return document.getElementById('embed-api');
+    }
+
+    function loadTrack(trackId) {
+      currentTrackId = trackId;
+      const mount = createFreshEmbedMount();
+
+      spotifyAPI.createController(
+        mount,
+        { uri: 'spotify:track:' + trackId, width: '100%', height: 80 },
+        (controller) => {
+          embedController = controller;
+
+          controller.addListener('ready', () => {
+            phase = 'loading';
+            setStatus('Cargando canción…', '');
+            setTimeout(() => controller.play(), 200);
+          });
+
+          controller.addListener('playback_started', () => {
+            beginPlay();
+          });
+
+          setTimeout(() => {
+            if (phase === 'loading') {
+              beginPlay();
+            }
+          }, 1600);
+        }
+      );
+    }
+
+    window.onSpotifyIframeApiReady = (IFrameAPI) => {
+      spotifyAPI = IFrameAPI;
+      isReady = true;
+      btnPlay.disabled = false;
+      btnSkip.disabled = false;
+      setStatus('Listo. Pulsa el botón para empezar.', '');
+    };
+
+    fetch('karaoke-tracks.php')
+      .then(response => response.json())
+      .then(data => {
+        if (/^[A-Za-z0-9]{22}$/.test(data.playlist || '')) {
+          document.getElementById('playlistFrame').src =
+            'https://open.spotify.com/embed/playlist/' + data.playlist;
+          document.getElementById('playlistCard').hidden = false;
+        }
+        trackIds = Array.isArray(data.tracks)
+          ? data.tracks.filter(id => /^[A-Za-z0-9]{22}$/.test(id))
+          : [];
+        if (!trackIds.length) throw new Error('Empty track list');
+        const api = document.createElement('script');
+        api.src = 'https://open.spotify.com/embed/iframe-api/v1';
+        api.async = true;
+        api.onerror = () => setStatus('No se pudo cargar el reproductor de Spotify.', 'error');
+        document.head.appendChild(api);
+      })
+      .catch(() => setStatus('No hay canciones de Spotify disponibles. Puedes usar el modo de audio local.', ''));
+
+    function beginPlay() {
+      if (!['loading', 'seeking'].includes(phase)) return;
+      phase = 'playing';
+      embedHost.classList.add('active');
+      btnSkip.disabled = false;
+      startCountdown();
+      setStatus('Escuchando… ¿reconoces la canción?', 'ok');
+      stopTimeout = setTimeout(finishClip, CLIP_SECONDS * 1000);
+    }
+
+    function replayChallenge() {
+      if (!isReady || !spotifyAPI) {
+        setStatus('El reproductor aún no está listo.', 'error');
+        return;
+      }
+      if (['loading', 'seeking', 'playing'].includes(phase)) return;
+
+      clearAll();
+      phase = 'loading';
+      btnPlay.disabled = true;
+      btnSkip.disabled = true;
+
+      if (currentTrackId) {
+        setStatus('Volviendo a reproducir…', '');
+        loadTrack(currentTrackId);
+      } else {
+        setStatus('Cargando canción aleatoria…', '');
+        loadTrack(getRandomTrackId());
+      }
+    }
+
+    function skipSong() {
+      if (!isReady || !spotifyAPI) return;
+      clearAll();
+      phase = 'loading';
+      btnSkip.disabled = true;
+      btnPlay.disabled = true;
+      setStatus('Cargando otra canción…', '');
+      loadTrack(getRandomTrackId());
+    }
+
+    function finishClip() {
+      if (phase !== 'playing') return;
+      phase = 'done';
+      if (embedController) {
+        try {
+          embedController.pause();
+        } catch (_) {
+        }
+      }
+      clearAll();
+      setRing(0, false);
+      ringNumber.textContent = '✓';
+      embedHost.classList.remove('active');
+      btnPlay.disabled = false;
+      btnPlay.innerHTML = '<i class="fa-solid fa-rotate-right"></i> Volver a reproducir';
+      btnSkip.disabled = false;
+      setStatus('¡Se acabó el tiempo! ¿La has adivinado?', 'ok');
+    }
+
+    function clearAll() {
+      if (stopTimeout) {
+        clearTimeout(stopTimeout);
+        stopTimeout = null;
+      }
+      if (countdownInterval) {
+        clearInterval(countdownInterval);
+        countdownInterval = null;
+      }
+      resetRing();
+    }
+
+    function startCountdown() {
+      let remaining = CLIP_SECONDS;
+      ringNumber.textContent = remaining;
+      setRing(remaining, false);
+
+      countdownInterval = setInterval(() => {
+        remaining = Math.max(0, remaining - 1);
+        ringNumber.textContent = remaining;
+        setRing(remaining, remaining <= 5);
+        if (remaining === 0) {
+          clearInterval(countdownInterval);
+          countdownInterval = null;
+        }
+      }, 1000);
+    }
+
+    function resetRing() {
+      ringNumber.textContent = CLIP_SECONDS;
+      ringProgress.style.strokeDashoffset = CIRCUMFERENCE;
+      ringProgress.classList.remove('ending');
+    }
+
+    function setRing(remaining, isEnding) {
+      const fraction = remaining / CLIP_SECONDS;
+      ringProgress.style.strokeDashoffset = CIRCUMFERENCE * (1 - fraction);
+      if (isEnding) {
+        ringProgress.classList.add('ending');
+      } else {
+        ringProgress.classList.remove('ending');
+      }
+    }
+
+    function setStatus(msg, type) {
+      statusMsg.textContent = msg;
+      statusMsg.className = 'status-msg' + (type ? ' ' + type : '');
+    }
+  </script>
+</body>
+</html>

@@ -4,19 +4,39 @@ DEAFBOY Live Experience is a self-hosted web app for DJ sets. Guests can browse 
 
 ## Run the demo
 
-Install Docker with the Compose v2 plugin. From the repository root, run:
+Install Git and Docker with the Compose v2 plugin. Clone the repository and start the demo:
 
 ```sh
-DEAFBOY_DEMO_MODE=1 DEAFBOY_PUBLIC_URL=http://localhost:8000 docker compose up --build -d
-docker compose exec --user www-data web php /opt/deafboy/tools/seed-demo.php
-docker compose exec --user www-data web php /opt/deafboy/tools/set-admin-password.php
+git clone https://github.com/piruuu/deafboy-live.git
+cd deafboy-live
+docker compose -f compose.yaml -f compose.demo.yaml up --build -d
+docker compose -f compose.yaml -f compose.demo.yaml exec --user www-data web php /opt/deafboy/tools/seed-demo.php
+docker compose -f compose.yaml -f compose.demo.yaml exec --user www-data web php /opt/deafboy/tools/set-admin-password.php
 ```
 
-Open [the demo](http://localhost:8000/pedir-cancion.php) and vote for one of three fictional tracks. The demo acknowledges submissions without storing the form fields or sending them to Telegram. Use [the admin panel](http://localhost:8000/estadisticas.php) with the password you just set. The password prompt requires at least 12 bytes. The seed command preserves an existing event and playlist. SQLite and the generated admin configuration persist in the Compose volume.
+Open [the song request page](http://localhost:8000/pedir-cancion.php) and try voting or submitting a fictional request. Demo mode discards submitted form fields and sends nothing to Telegram. Use [the admin sign-in](http://localhost:8000/estadisticas.php) with the password you just set (at least 12 bytes), then open [event management](http://localhost:8000/gestionar-evento.php) to edit the playlist or print a QR poster.
+
+The demo binds to loopback. Its default QR code points to localhost and works on the machine running Docker. If port 8000 is in use, prefix the start command with `DEAFBOY_PORT=8082` and use that port in your browser. The demo QR uses the same port automatically. Keep the port override on subsequent start commands if you want to use that port.
+
+Use the same two Compose files to manage the demo. This command stops it and preserves the volume. Repeating the start command with both files restores demo mode and reuses the event, playlist and admin password.
+
+```sh
+docker compose -f compose.yaml -f compose.demo.yaml down
+```
+
+### Demo screenshots
+
+Song requests and voting with fictional tracks.
+
+![Guest song list showing three fictional tracks and vote controls](docs/screenshots/demo-song-requests.png)
+
+Event management for the same fictional session.
+
+![Admin panel showing the active demo event and playlist editor](docs/screenshots/demo-event-management.png)
 
 ## Run a live event
 
-Start a separate Compose project with `docker compose -p deafboy-event up --build -d` to keep demo and live data apart. Stop the demo first if it uses the same port. Use `-p deafboy-event` for subsequent commands targeting the live project. Set a new admin password, sign in, and open the event from the administration page. The default listener is loopback-only.
+Start the live event with the base Compose file and a separate project name. Run `docker compose -p deafboy-event -f compose.yaml up --build -d` to provision its own volume. Stop the demo first if it uses the same port. Use `-p deafboy-event` for subsequent commands targeting the live project. Set a new admin password, sign in, and open the event from the administration page. The default listener is loopback-only.
 
 | Setting | Purpose |
 | --- | --- |

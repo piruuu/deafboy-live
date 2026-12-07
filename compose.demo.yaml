@@ -1,0 +1,7 @@
+name: deafboy-demo
+
+services:
+  web:
+    environment:
+      DEAFBOY_DEMO_MODE: "1"
+      DEAFBOY_PUBLIC_URL: "${DEAFBOY_PUBLIC_URL:-http://localhost:${DEAFBOY_PORT:-8000}}"

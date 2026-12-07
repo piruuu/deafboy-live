@@ -177,6 +177,7 @@ function songEndpointRetryAfter(
     return 0;
 }
 
+$demo = deafboyEnv('DEAFBOY_DEMO_MODE') === '1';
 $event = ['name' => '', 'active' => 0];
 $eventLoadError = false;
 try {
@@ -292,7 +293,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $message = $rateLimitError;
     } else {
         try {
-            $demo = deafboyEnv('DEAFBOY_DEMO_MODE') === '1';
             if (!$demo) {
                 sendTelegramNotification((string)$event['name'], $requester, $song, $artist, $dedication);
             }
@@ -356,6 +356,10 @@ $likedSongs = isset($_SESSION['liked_songs']) && is_array($_SESSION['liked_songs
         <?php endif; ?>
       </header>
 
+      <?php if ($demo): ?>
+      <p class="request-status request-status--success">Modo demostración. Usa datos ficticios. El formulario no guarda los datos enviados ni los envía a Telegram.</p>
+      <?php endif; ?>
+
       <?php if ($eventLoadError): ?>
       <section class="request-card request-closed">
         <p class="request-status request-status--error" role="alert">No se pudo comprobar el estado del evento. Vuelve a intentarlo más tarde.</p>
@@ -389,10 +393,12 @@ $likedSongs = isset($_SESSION['liked_songs']) && is_array($_SESSION['liked_songs
                 <?php endif; ?>
               </div>
               <div class="songlist-actions">
+                <?php if (!$demo): ?>
                 <button type="button" class="songlist-preview" data-song-id="<?= (int)$song['id'] ?>"
                   aria-label="Escuchar 20 segundos de <?= escapeHtml((string)$song['title']) ?>" title="Escuchar 20 segundos">
                   <i class="fas fa-play" aria-hidden="true"></i>
                 </button>
+                <?php endif; ?>
                 <button type="button" class="songlist-like<?= $isLiked ? ' is-liked' : '' ?>"
                   data-song-id="<?= (int)$song['id'] ?>" aria-pressed="<?= $isLiked ? 'true' : 'false' ?>"
                   aria-label="Me gusta <?= escapeHtml((string)$song['title']) ?>">

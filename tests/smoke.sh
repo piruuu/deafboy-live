@@ -6,14 +6,13 @@ project="deafboy-smoke-$$"
 scratch="$(mktemp -d)"
 export DEAFBOY_PORT="${DEAFBOY_TEST_PORT:-18090}"
 export DEAFBOY_BIND=127.0.0.1
-export DEAFBOY_DEMO_MODE=1
 export DEAFBOY_FORCE_HTTPS=0
 export DEAFBOY_TRUSTED_PROXIES=
 export DEAFBOY_YOUTUBE_CHANNEL_ID=
 export DEAFBOY_SPOTIFY_PLAYLIST_ID=
-export DEAFBOY_PUBLIC_URL="http://127.0.0.1:$DEAFBOY_PORT"
+export DEAFBOY_PUBLIC_URL=
 
-compose() { docker compose -p "$project" "$@"; }
+compose() { docker compose -p "$project" -f compose.yaml -f compose.demo.yaml "$@"; }
 cleanup() {
   result=$?
   if (( result != 0 )); then compose logs --tail=30 >&2; fi
@@ -41,7 +40,7 @@ assert_status() {
 csrf() {
   sed -n 's/.*name="csrf_token" value="\([^"]*\)".*/\1/p' "$scratch/body" | sed -n '1p'
 }
-base="$DEAFBOY_PUBLIC_URL"
+base="http://localhost:$DEAFBOY_PORT"
 guest="$scratch/guest"
 admin="$scratch/admin"
 touch "$guest" "$admin"
@@ -60,6 +59,11 @@ compose exec -T --user www-data web php /opt/deafboy/tools/seed-demo.php
 assert_status 200 "$base/estado-evento.php"; rg -q '"active":true.*DEAFBOY Demo Session' "$scratch/body"
 assert_status 200 -c "$guest" "$base/pedir-cancion.php"
 rg -q 'Midnight Signals' "$scratch/body"
+rg -q 'Modo demostración' "$scratch/body"
+if rg -q '<button[^>]+class="songlist-preview"' "$scratch/body"; then
+  printf '%s\n' 'Audio preview controls should be hidden in demo mode.' >&2
+  exit 1
+fi
 rg -qi '^Set-Cookie: .*HttpOnly.*SameSite=Lax' "$scratch/headers"
 rg -qi '^X-Content-Type-Options: nosniff' "$scratch/headers"
 token="$(csrf)"

@@ -1,0 +1,46 @@
+name: NTFS Windows research
+on:
+  push:
+    branches:
+      - experiment/rekordbox-research
+    paths:
+      - 'research/rekordbox/**'
+      - '.github/workflows/ntfs-windows.yml'
+permissions:
+  contents: read
+jobs:
+  native-ntfs:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    env:
+      NTFS_RESULTS: ${{ github.workspace }}/ntfs-results
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Syntax and launcher
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force $env:NTFS_RESULTS | Out-Null
+          python -m py_compile research/rekordbox/ntfs_poc.py research/rekordbox/test_ntfs_windows.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmd /d /c research\rekordbox\PROBAR_NTFS.bat --self-test 2>&1 | Tee-Object "$env:NTFS_RESULTS/launcher.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Real Windows native integration tests
+        if: always() && !cancelled()
+        shell: pwsh
+        run: |
+          python research/rekordbox/test_ntfs_windows.py 2>&1 | Tee-Object "$env:NTFS_RESULTS/tests.log"
+          exit $LASTEXITCODE
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ntfs-windows-diagnostics
+          path: ntfs-results/
+          retention-days: 7
+          if-no-files-found: error

@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import shutil
 import struct
+import sys
 import tempfile
 import time
 import uuid
@@ -52,7 +53,7 @@ class Overlapped(C.Structure):
 
 class Watch:
     def __init__(self, path, log):
-        self.log, self.pending = log, False
+        self.log, self.pending, self.closed = log, False, False
         self.k = k = C.WinDLL('kernel32', use_last_error=True)
         P = C.POINTER(Overlapped)
         D = C.POINTER(W.DWORD)
@@ -79,6 +80,8 @@ class Watch:
         self.count = W.DWORD()
 
     def arm(self):
+        if self.closed:
+            raise RuntimeError('Monitor cerrado')
         if self.pending:
             raise RuntimeError('Lectura pendiente')
         if not self.k.ResetEvent(self.event):
@@ -92,6 +95,10 @@ class Watch:
         self.pending = True
 
     def poll(self, milliseconds):
+        if self.closed or not self.pending:
+            raise RuntimeError('Monitor no armado')
+        if not isinstance(milliseconds, int) or not 0 <= milliseconds <= 1000:
+            raise ValueError('Espera debe estar entre 0 y 1000 ms')
         status = self.k.WaitForSingleObject(self.event, milliseconds)
         if status == 258:
             return []
@@ -112,14 +119,18 @@ class Watch:
         return list(events(raw))
 
     def close(self):
+        if self.closed:
+            return
         if self.pending:
             self.k.CancelIoEx(self.handle, C.byref(self.ov))
             ok = self.k.GetOverlappedResult(self.handle, C.byref(self.ov), C.byref(self.count), True)
             if not ok and C.get_last_error() != 995:
                 self.log('watch_close_error', winerror=C.get_last_error())
             self.pending = False
-        self.k.CloseHandle(self.event)
-        self.k.CloseHandle(self.handle)
+        for handle in (self.event, self.handle):
+            if not self.k.CloseHandle(handle):
+                self.log('watch_close_error', winerror=C.get_last_error())
+        self.closed = True
 
 
 def volume(path):
@@ -249,8 +260,8 @@ def self_test():
             try:
                 create(method, source, target)
             except OSError:
-                if method == 'symlink' and os.name == 'nt':
-                    print('SKIP symlink: Windows permission')
+                if method == 'symlink' and os.name == 'nt' and getattr(sys.exc_info()[1], 'winerror', None) in (5, 1314):
+                    print('BLOCKED symlink: Windows permission')
                     continue
                 raise
             assert digest(source) == digest(target)
@@ -261,6 +272,16 @@ def self_test():
     assert verdict('yes', 'yes', 'no', 'yes', 'yes', True) == 'FAIL_OBSERVED'
     print('PASS: parser, enlaces/copias y clasificacion. Win32/Rekordbox no probados.')
     return 0
+
+
+def jsonl_logger(logfile):
+    def log(event, **details):
+        row = dict(utc=dt.datetime.now(dt.timezone.utc).isoformat(), event=event, **details)
+        line = json.dumps(row, ensure_ascii=True)
+        print(line, flush=True)
+        with logfile.open('a', encoding='utf-8') as f:
+            f.write(line + '\n')
+    return log
 
 
 def run(a):
@@ -276,12 +297,7 @@ def run(a):
     logs = base / 'logs'
     logs.mkdir(parents=True, exist_ok=True)
     logfile = logs / ('ntfs-' + uuid.uuid4().hex + '.jsonl')
-    def log(event, **details):
-        row = dict(utc=dt.datetime.now(dt.timezone.utc).isoformat(), event=event, **details)
-        line = json.dumps(row, ensure_ascii=True)
-        print(line, flush=True)
-        with logfile.open('a', encoding='utf-8') as f:
-            f.write(line + '\n')
+    log = jsonl_logger(logfile)
     log('start', log_file=str(logfile))
     try:
         if a.lab and a.track:
